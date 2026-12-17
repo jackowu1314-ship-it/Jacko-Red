@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羊年抽紅包</title>
+<meta name="claude:search" content="過年家族抽紅包小遊戲，手機打開就能玩。先設定總金額、參加的人和大中小紅包金額，系統打亂後每人輪流點一個紅包拆開，每人只能抽一次、每個紅包只能被抽一次。紅金配色、燈籠與鞭炮動畫的新年風格，類似抽籤、摸彩、春節紅包遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#b5121b;--deep:#7a0a10;--gold:#f7c948;--gold2:#ffe39a;--paper:light-dark(#fff8ec,#2a0c0e);--ink:light-dark(#3a0a0c,#ffeccc);--muted:light-dark(#8a4a40,#e0b49a);--line:light-dark(#f0d6b0,#5a2125);--bg:light-dark(#b5121b,#4a0609)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(circle at 20% 0,rgba(255,200,80,.25),transparent 40%),radial-gradient(circle at 90% 30%,rgba(255,120,60,.18),transparent 45%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 4a26 26 0 1 0 0 52a26 26 0 1 0 0-52zm0 8a18 18 0 1 1 0 36a18 18 0 1 1 0-36z' fill='none' stroke='%23f7c948' stroke-opacity='.08' stroke-width='2'/%3E%3C/svg%3E");}
+h1,h2,.serif{font-family:"Noto Serif TC",serif}
+header{position:relative;text-align:center;color:#fff3d6;padding:28px 16px 18px;overflow:hidden}
+header h1{margin:0;font-size:clamp(34px,9vw,52px);line-height:1.05;color:var(--gold);text-shadow:0 3px 0 var(--deep)}
+header p{margin:8px 0 0;color:#ffe1b0;font-size:15px}
+.lantern{position:absolute;top:-6px;width:54px;animation:sway 3.2s ease-in-out infinite;transform-origin:top center}
+.lantern.l{left:max(8px,4vw)}.lantern.r{right:max(8px,4vw);animation-delay:-1.6s}
+@keyframes sway{50%{transform:rotate(6deg)}0%,100%{transform:rotate(-6deg)}}
+main{max-width:860px;margin:0 auto;padding:0 14px 60px}
+.card{background:var(--paper);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.card h2{margin:0 0 10px;font-size:22px;color:var(--red)}
+:root[data-theme=dark] .card h2{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card h2{color:var(--gold)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{font-size:14px;color:var(--muted)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:light-dark(#fff,#3a1316);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:0;padding:8px 16px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.main{background:linear-gradient(#ffd86a,#e9a91c);color:#5a0a0a;font-size:18px;padding:12px 22px;box-shadow:0 4px 0 #a86c00}
+button.main:active{transform:translateY(3px);box-shadow:0 1px 0 #a86c00}
+button.ghost{background:transparent;border:2px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:light-dark(#ffe9c7,#4a1a1d);border-radius:999px;padding:6px 6px 6px 14px;font-weight:500}
+.chip button{min-height:30px;width:30px;padding:0;border-radius:50%;background:transparent;color:var(--muted)}
+.tiers{display:grid;gap:8px}
+.tier{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) 40px;gap:6px;align-items:center}
+.tier input{width:100%}
+.tier .x{min-height:40px;padding:0;background:transparent;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+.status{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:700}
+.ok{background:light-dark(#e3f6df,#163a1a);color:light-dark(#1f6a24,#a6e6a0)}
+.bad{background:light-dark(#ffe1dc,#4a1515);color:light-dark(#a3140c,#ffb3a6)}
+.sample{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* game */
+.turn{text-align:center;color:#fff3d6}
+.turn .who{font:900 clamp(30px,8vw,46px)/1.1 "Noto Serif TC",serif;color:var(--gold);margin:4px 0}
+.turn .sub{color:#ffe1b0;font-size:15px}
+.players{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.players button{background:rgba(255,240,210,.15);color:#fff3d6;border:2px solid rgba(255,220,150,.4);border-radius:999px;padding:6px 16px}
+.players button.on{background:var(--gold);color:#5a0a0a;border-color:var(--gold)}
+.players button.done{opacity:.35;text-decoration:line-through}
+.left{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
+.left span{background:rgba(0,0,0,.22);color:#ffe9b5;padding:4px 12px;border-radius:999px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px;margin:16px 0}
+.env{position:relative;aspect-ratio:3/4;border-radius:12px;background:linear-gradient(160deg,#e0262f,#9e0d15);border:2px solid #f7c948;color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.25);padding:0;overflow:hidden;transition:transform .15s}
+.env::before{content:"";position:absolute;inset:0 0 auto 0;height:38%;background:linear-gradient(#c81a22,#a5101a);border-bottom:2px solid rgba(247,201,72,.6);border-radius:0 0 50% 50%/0 0 40% 40%}
+.env .fu{position:relative;width:46%;aspect-ratio:1;border-radius:50%;background:var(--gold);color:#a3101a;display:grid;place-items:center;font:900 clamp(18px,5vw,26px) "Noto Serif TC",serif;margin-top:8%}
+.env .no{position:relative;font-weight:700;font-size:14px;color:#ffe39a}
+.env:not(:disabled):hover{transform:translateY(-4px) rotate(-2deg)}
+.env.open{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.env.open::before{display:none}
+.env.open .amt{font:900 20px "Noto Serif TC",serif;color:var(--red)}
+.env.open .by{font-size:13px;color:var(--muted)}
+.env.open .tg{font-size:12px;background:var(--gold);color:#5a0a0a;border-radius:999px;padding:0 8px}
+.env:disabled{cursor:default;opacity:1}
+.env.pick:not(.open){animation:wiggle 1.6s ease-in-out infinite}
+.env.pick:not(.open):nth-child(3n){animation-delay:-.5s}.env.pick:not(.open):nth-child(3n+1){animation-delay:-1s}
+@keyframes wiggle{0%,80%,100%{transform:none}85%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}95%{transform:rotate(-2deg)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tools button{background:rgba(0,0,0,.22);color:#ffe9b5}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+td.n{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:rgba(40,0,0,.78);display:none;place-items:center;z-index:20;padding:16px}
+.ov.show{display:grid}
+.box{background:var(--paper);border-radius:20px;padding:22px;max-width:380px;width:100%;text-align:center}
+.box h3{margin:0 0 8px;font:900 24px "Noto Serif TC",serif;color:var(--red)}
+.box .row{justify-content:center;margin-top:16px}
+.big{width:min(260px,70vw);aspect-ratio:3/4;position:relative;margin:0 auto;perspective:800px}
+.big .body{position:absolute;inset:0;border-radius:18px;background:linear-gradient(160deg,#e0262f,#8e0b12);border:3px solid var(--gold);overflow:hidden}
+.big .flap{position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(#d21c25,#a5101a);border-bottom:3px solid var(--gold);border-radius:18px 18px 50% 50%/18px 18px 40% 40%;transform-origin:top;transition:transform .5s ease-in;z-index:3}
+.big .seal{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1;border-radius:50%;background:var(--gold);color:#a3101a;display:grid;place-items:center;font:900 34px "Noto Serif TC",serif;z-index:4;transition:opacity .3s}
+.big .note{position:absolute;left:8%;right:8%;top:14%;bottom:8%;background:#fffaf0;border-radius:10px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateY(40%);opacity:0;transition:transform .7s cubic-bezier(.2,1.4,.4,1),opacity .3s;color:#3a0a0c;padding:10px}
+.big.shake{animation:shake .5s linear 3}
+@keyframes shake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.big.opened .flap{transform:rotateX(90deg);opacity:0;transition:transform .4s ease-in,opacity .2s .3s}
+.big.opened .seal{opacity:0}
+.big.opened .note{transform:translateY(-18%);opacity:1;z-index:5}
+.note .t{font-weight:700;background:var(--gold);color:#5a0a0a;border-radius:999px;padding:2px 12px;font-size:14px}
+.note .m{font:900 clamp(38px,12vw,54px)/1.1 "Noto Serif TC",serif;color:#b5121b;margin:8px 0}
+.note .w{font:700 18px "Noto Serif TC",serif;color:#7a0a10}
+.reveal-who{color:#ffe1b0;margin:14px 0 0;font-size:18px;text-align:center}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+.winners{display:grid;gap:8px}
+.wrow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:light-dark(#fff1d9,#3a1316)}
+.wrow b{font:900 20px "Noto Serif TC",serif;color:var(--red)}
+.wrow .a{font:900 20px "Noto Serif TC",serif}
+.hidden{display:none!important}
+footer{text-align:center;color:#ffd9a0;font-size:13px;padding:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <svg class="lantern l" viewBox="0 0 60 110" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="14" stroke="#f7c948" stroke-width="2"/><rect x="20" y="12" width="20" height="6" rx="2" fill="#f7c948"/><ellipse cx="30" cy="46" rx="26" ry="28" fill="#e3242b"/><path d="M30 18v56M16 22c-8 14-8 34 0 48M44 22c8 14 8 34 0 48" stroke="#a3101a" stroke-width="2" fill="none"/><text x="30" y="54" text-anchor="middle" font-size="20" font-weight="900" fill="#f7c948" font-family="serif">福</text><rect x="20" y="72" width="20" height="6" rx="2" fill="#f7c948"/><path d="M24 78v26M30 78v30M36 78v26" stroke="#f7c948" stroke-width="2"/></svg>
+ <svg class="lantern r" viewBox="0 0 60 110" aria-hidden="true"><line x1="30" y1="0" x2="30" y2="14" stroke="#f7c948" stroke-width="2"/><rect x="20" y="12" width="20" height="6" rx="2" fill="#f7c948"/><ellipse cx="30" cy="46" rx="26" ry="28" fill="#e3242b"/><path d="M30 18v56M16 22c-8 14-8 34 0 48M44 22c8 14 8 34 0 48" stroke="#a3101a" stroke-width="2" fill="none"/><text x="30" y="54" text-anchor="middle" font-size="20" font-weight="900" fill="#f7c948" font-family="serif">春</text><rect x="20" y="72" width="20" height="6" rx="2" fill="#f7c948"/><path d="M24 78v26M30 78v30M36 78v26" stroke="#f7c948" stroke-width="2"/></svg>
+ <h1>羊年抽紅包</h1>
+ <p id="tagline">喜氣羊羊・一人一抽・抽到就是你的</p>
+</header>
+
+<main>
+<!-- SETUP -->
+<section id="setup">
+ <div class="card">
+  <h2>1．紅包總金額</h2>
+  <div class="row">
+   <label for="donors">出資</label>
+   <input id="donors" value="3" type="number" min="1" inputmode="numeric" style="width:80px" aria-label="出資人數">
+   <span>人 ×</span>
+   <input id="each" value="2000" type="number" min="0" step="100" inputmode="numeric" style="width:110px" aria-label="每人出資">
+   <span>元 ＝</span>
+   <b id="total" class="serif" style="font-size:24px;color:var(--red)">6,000</b><span>元</span>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>2．誰要抽？</h2>
+  <form id="addForm" class="row">
+   <input id="newName" placeholder="輸入名字，例如：阿公" style="flex:1" autocomplete="off">
+   <button type="submit">加入</button>
+  </form>
+  <div id="chips" class="chips"></div>
+  <p class="sample">預設是 2 位長輩、6 位爸媽、7 個小孩，名字請改成家人的稱呼（按 ✕ 刪掉、上面輸入新增，可用逗號一次加多個）。</p>
+ </div>
+
+ <div class="card">
+  <h2>3．大中小紅包</h2>
+  <div class="tier hint"><span>名稱</span><span>每包金額</span><span>包數</span><span></span></div>
+  <div id="tiers" class="tiers"></div>
+  <div class="row" style="margin-top:10px">
+   <button id="addTier" class="ghost" type="button">＋ 加一種</button>
+   <button id="autoBtn" type="button">✦ 幫我自動分配</button>
+  </div>
+  <p class="hint">自動分配會依人數與總金額配出 1 個大獎、約四分之一中獎、其餘小獎，金額整百且避開「4」。</p>
+  <div id="status" class="status"></div>
+ </div>
+
+ <div class="card">
+  <h2>4．抽的順序</h2>
+  <select id="mode" style="width:100%">
+   <option value="random">隨機排順序（公平，由手機決定誰先抽）</option>
+   <option value="list">照名單順序（例如長輩先抽）</option>
+   <option value="free">自由選人（誰想抽誰上）</option>
+  </select>
+ </div>
+
+ <div style="text-align:center"><button id="start" class="main" type="button">洗牌開始！</button></div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="hidden">
+ <div class="turn">
+  <div class="sub" id="turnSub">輪到</div>
+  <div class="who" id="who">—</div>
+  <div class="sub" id="turnHint">點一個紅包拆開</div>
+ </div>
+ <div id="players" class="players"></div>
+ <div id="left" class="left"></div>
+ <div id="grid" class="grid"></div>
+ <div class="tools">
+  <button id="undo" type="button">↶ 復原上一抽</button>
+  <button id="mute" type="button">🔊 音效開</button>
+  <button id="reset" type="button">重新設定</button>
+ </div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="hidden">
+ <div class="card">
+  <h2>🧧 開獎結果</h2>
+  <div id="winners" class="winners"></div>
+  <p class="hint" id="sumLine"></p>
+ </div>
+ <div style="text-align:center" class="tools">
+  <button id="copy" class="main" type="button">複製結果貼到群組</button>
+  <button id="again" type="button">再玩一輪（同樣設定）</button>
+  <button id="reset2" type="button">重新設定</button>
+ </div>
+</section>
+</main>
+<footer>一支手機輪流傳著玩・資料只存在這支手機・2027 丁未羊年</footer>
+
+<div id="ov" class="ov" role="dialog" aria-modal="true"><div id="ovIn"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='hongbao-2027-v2';
+const WISH=['恭喜發財','喜氣羊羊','三羊開泰','羊眉吐氣','大吉大利','歲歲平安','財源滾滾','好運連連','心想事成','步步高升','萬事如意','學業進步','身體健康','吉羊如意'];
+const fmt=n=>Number(n).toLocaleString('zh-TW');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const fresh=()=>({phase:'setup',donors:3,each:2000,
+ people:['外公','外婆','大女兒','大女婿','二女兒','二女婿','三女兒','三女婿','小孩1','小孩2','小孩3','小孩4','小孩5','小孩6','小孩7'],
+ tiers:[{n:'大紅包',a:1200,c:1},{n:'中紅包',a:500,c:3},{n:'小紅包',a:300,c:11}],
+ mode:'random',env:[],order:[],log:[],cur:null,mute:false});
+let S;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const total=()=>S.donors*S.each;
+
+/* ---------- setup ---------- */
+function renderSetup(){
+ $('donors').value=S.donors;$('each').value=S.each;$('mode').value=S.mode;
+ $('total').textContent=fmt(total());
+ $('chips').innerHTML=S.people.map((p,i)=>`<span class="chip">${esc(p)}<button type="button" data-del="${i}" aria-label="移除${esc(p)}">✕</button></span>`).join('');
+ $('tiers').innerHTML=S.tiers.map((t,i)=>`<div class="tier">
+  <input data-t="${i}" data-k="n" value="${esc(t.n)}" aria-label="名稱">
+  <input data-t="${i}" data-k="a" value="${t.a}" type="number" min="0" step="100" inputmode="numeric" aria-label="每包金額">
+  <input data-t="${i}" data-k="c" value="${t.c}" type="number" min="0" inputmode="numeric" aria-label="包數">
+  <button class="x" type="button" data-rm="${i}" aria-label="刪除">✕</button></div>`).join('');
+ check();
+}
+function check(){
+ const N=S.people.length,cnt=S.tiers.reduce((s,t)=>s+(+t.c||0),0),sum=S.tiers.reduce((s,t)=>s+(+t.a||0)*(+t.c||0),0),T=total();
+ const msg=[];
+ if(N<1)msg.push('至少要有 1 個人');
+ if(new Set(S.people).size!==N)msg.push('名字有重複');
+ if(cnt!==N)msg.push(`紅包 ${cnt} 包，但有 ${N} 人`);
+ if(sum!==T)msg.push(`紅包加起來 ${fmt(sum)} 元，${sum>T?'多':'少'}了 ${fmt(Math.abs(sum-T))} 元`);
+ const ok=!msg.length;
+ $('status').className='status '+(ok?'ok':'bad');
+ $('status').textContent=ok?`✓ ${N} 人、${cnt} 包、共 ${fmt(sum)} 元，剛剛好！`:msg.join('；');
+ $('start').disabled=!ok;
+ return ok;
+}
+function nice(x,g){let v=Math.max(g,Math.round(x/g)*g);while(/4/.test(String(v)))v+=g;return v}
+function down(v,g){v-=g;while(v>g&&/4/.test(String(v)))v-=g;return v}
+function autoAlloc(){
+ const N=S.people.length,T=total();if(!N||!T)return;
+ const g=T>=N*300?100:10;
+ if(N===1){S.tiers=[{n:'大紅包',a:T,c:1}];return}
+ let med=Math.max(1,Math.round((N-1)/4)),small=N-1-med;
+ const unit=T/(4+1.6*med+small);
+ let s=small?nice(unit,g):0,m=nice(unit*1.6,g);
+ const big=()=>T-m*med-s*small;
+ let guard=0;
+ while(guard++<200&&(big()<m*1.5||big()<=0)){ if(small&&s>g&&s*1.4>=m*0.6)s=down(s,g); else if(m>g&&m>s)m=down(m,g); else break; }
+ if(s>=m&&small){s=down(m,g)}
+ S.tiers=[{n:'大紅包',a:big(),c:1},{n:'中紅包',a:m,c:med}];
+ if(small)S.tiers.push({n:'小紅包',a:s,c:small});
+}
+$('donors').addEventListener('input',e=>{S.donors=Math.max(0,+e.target.value||0);$('total').textContent=fmt(total());check();save()});
+$('each').addEventListener('input',e=>{S.each=Math.max(0,+e.target.value||0);$('total').textContent=fmt(total());check();save()});
+$('mode').addEventListener('change',e=>{S.mode=e.target.value;save()});
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const v=$('newName').value.trim();if(!v)return;
+ v.split(/[,，、\s]+/).filter(Boolean).forEach(n=>{if(!S.people.includes(n))S.people.push(n)});$('newName').value='';renderSetup();save();$('newName').focus()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.people.splice(+b.dataset.del,1);renderSetup();save()});
+$('tiers').addEventListener('input',e=>{const i=e.target.dataset.t;if(i==null)return;const k=e.target.dataset.k;S.tiers[i][k]=k==='n'?e.target.value:Math.max(0,+e.target.value||0);check();save()});
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;S.tiers.splice(+b.dataset.rm,1);renderSetup();save()});
+$('addTier').addEventListener('click',()=>{S.tiers.push({n:'特別獎',a:0,c:0});renderSetup();save()});
+$('autoBtn').addEventListener('click',()=>{autoAlloc();renderSetup();save()});
+$('start').addEventListener('click',()=>{if(!check())return;deal();});
+
+function deal(){
+ const bag=[];S.tiers.forEach((t,ti)=>{for(let k=0;k<t.c;k++)bag.push({a:+t.a,t:ti,by:null,w:''})});
+ S.env=shuffle(bag);S.log=[];
+ S.order=S.mode==='random'?shuffle(S.people):S.people.slice();
+ S.cur=S.mode==='free'?null:S.order[0];
+ S.phase='game';save();show();
+ if(S.mode==='random')orderReveal();
+}
+
+/* ---------- game ---------- */
+const drawn=()=>new Set(S.env.filter(e=>e.by).map(e=>e.by));
+const rank=ti=>{const sorted=S.tiers.map((t,i)=>[+t.a,i]).sort((a,b)=>b[0]-a[0]);return sorted.findIndex(x=>x[1]===ti)};
+function nextPlayer(){const d=drawn();if(S.mode==='free')return null;return S.order.find(p=>!d.has(p))||null}
+function renderGame(){
+ const d=drawn(),left=S.order.filter(p=>!d.has(p));
+ if(S.cur&&d.has(S.cur))S.cur=null;
+ if(!S.cur&&S.mode!=='free')S.cur=nextPlayer();
+ $('turnSub').textContent=S.cur?'輪到':'請先選人';
+ $('who').textContent=S.cur||'誰要抽？';
+ $('turnHint').textContent=S.cur?`點一個紅包拆開・還剩 ${left.length} 人`:'點下面的名字';
+ $('players').innerHTML=S.order.map(p=>`<button type="button" data-p="${esc(p)}" class="${d.has(p)?'done':p===S.cur?'on':''}" ${d.has(p)?'disabled':''}>${esc(p)}</button>`).join('');
+ const rem=S.tiers.map((t,i)=>[t.n,S.env.filter(e=>!e.by&&e.t===i).length]).filter(x=>x[1]>0||true);
+ $('left').innerHTML=rem.map(([n,c])=>`<span>${esc(n)} 剩 ${c}</span>`).join('');
+ $('grid').innerHTML=S.env.map((e,i)=>e.by?
+  `<button class="env open" disabled aria-label="${i+1}號 已開"><span class="tg">${esc(S.tiers[e.t].n)}</span><span class="amt">$${fmt(e.a)}</span><span class="by">${esc(e.by)}</span></button>`:
+  `<button class="env ${S.cur?'pick':''}" data-e="${i}" type="button" aria-label="${i+1}號紅包"><span class="fu">福</span><span class="no">${i+1} 號</span></button>`).join('');
+ $('undo').disabled=!S.log.length;
+ $('mute').textContent=S.mute?'🔇 音效關':'🔊 音效開';
+}
+$('players').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;S.cur=b.dataset.p;save();renderGame()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;
+ if(!S.cur){toast('先點上面的名字，選好誰要抽');return}
+ const i=+b.dataset.e;
+ modal(`<div class="box"><h3>${esc(S.cur)}</h3><p>確定要拆 <b>${i+1} 號</b> 紅包嗎？<br><span class="hint">拆了就不能換喔！</span></p>
+  <div class="row"><button class="ghost" data-x>再想想</button><button class="main" data-go>拆！</button></div></div>`,
+  {go:()=>openEnv(i)});
+});
+function openEnv(i){
+ const e=S.env[i];if(e.by)return;
+ const who=S.cur;e.by=who;e.w=WISH[rnd(WISH.length)];S.log.push(i);S.cur=null;save();
+ const r=rank(e.t),t=S.tiers[e.t];
+ $('ovIn').innerHTML=`<div><div class="big shake" id="bigE"><div class="body"></div><div class="flap"></div><div class="seal">福</div>
+  <div class="note"><span class="t">${esc(t.n)}</span><span class="m">$${fmt(e.a)}</span><span class="w">${esc(e.w)}</span></div></div>
+  <p class="reveal-who">${esc(who)} 拆開了 ${i+1} 號紅包…</p>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="main hidden" id="okBtn">收下 🧧</button></div></div>`;
+ $('ov').classList.add('show');
+ sfx('drum');
+ setTimeout(()=>{const b=$('bigE');b.classList.remove('shake');b.classList.add('opened');
+  $('ovIn').querySelector('.reveal-who').textContent=r===0?`🎉 ${who} 抽中最大獎！`:`${who} 抽中 ${t.n}！`;
+  sfx(r===0?'boom':'ding');burst(r===0?220:r===1?90:45);
+  const ok=$('okBtn');ok.classList.remove('hidden');ok.focus();ok.onclick=()=>{closeOv();afterDraw()};
+ },1500);
+}
+function afterDraw(){
+ if(S.env.every(e=>e.by)){S.phase='done';save();show();burst(260);sfx('boom');return}
+ renderGame();
+}
+$('undo').addEventListener('click',()=>{if(!S.log.length)return;const i=S.log[S.log.length-1],e=S.env[i];
+ modal(`<div class="box"><h3>復原上一抽？</h3><p>${esc(e.by)} 抽到的 ${i+1} 號紅包會蓋回去（金額不變），讓 ${esc(e.by)} 重抽。<br><span class="hint">只在不小心點錯時使用。</span></p>
+ <div class="row"><button class="ghost" data-x>取消</button><button class="main" data-go>復原</button></div></div>`,{go:()=>{S.log.pop();const p=e.by;e.by=null;e.w='';S.cur=p;
+  if(S.phase==='done')S.phase='game';save();show()}})});
+$('mute').addEventListener('click',()=>{S.mute=!S.mute;save();renderGame()});
+const askReset=()=>modal(`<div class="box"><h3>重新設定？</h3><p>目前的抽獎紀錄會清掉，回到設定畫面（名字和金額會保留）。</p>
+ <div class="row"><button class="ghost" data-x>取消</button><button class="main" data-go>確定</button></div></div>`,{go:()=>{S.phase='setup';S.env=[];S.log=[];S.cur=null;save();show()}});
+$('reset').addEventListener('click',askReset);$('reset2').addEventListener('click',askReset);
+$('again').addEventListener('click',()=>modal(`<div class="box"><h3>再玩一輪？</h3><p>用同樣的人和金額重新洗牌。</p><div class="row"><button class="ghost" data-x>取消</button><button class="main" data-go>洗牌</button></div></div>`,{go:deal}));
+
+function orderReveal(){
+ modal(`<div class="box"><h3>🎲 抽獎順序</h3><ol style="text-align:start;font-size:18px;line-height:1.9;margin:8px auto;display:inline-block">${S.order.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+  <p class="hint">由手機隨機決定，紅包也已經洗好了。</p><div class="row"><button class="main" data-x>開始抽！</button></div></div>`);
+ sfx('ding');
+}
+
+/* ---------- result ---------- */
+function renderResult(){
+ const rows=S.env.filter(e=>e.by).sort((a,b)=>b.a-a.a);
+ $('winners').innerHTML=rows.map((e,k)=>`<div class="wrow"><b>${k+1}</b><span><strong>${esc(e.by)}</strong> <span class="hint">${esc(S.tiers[e.t].n)}・${esc(e.w)}</span></span><span class="a">$${fmt(e.a)}</span></div>`).join('');
+ $('sumLine').textContent=`共 ${rows.length} 包，合計 ${fmt(rows.reduce((s,e)=>s+e.a,0))} 元。感謝 ${S.donors} 位出資者，新年快樂！`;
+}
+$('copy').addEventListener('click',async()=>{
+ const rows=S.env.filter(e=>e.by).sort((a,b)=>b.a-a.a);
+ const txt='🧧 羊年抽紅包結果\n'+rows.map(e=>`${e.by}：${S.tiers[e.t].n} $${fmt(e.a)}（${e.w}）`).join('\n')+`\n合計 $${fmt(rows.reduce((s,e)=>s+e.a,0))}　新年快樂！`;
+ try{await navigator.clipboard.writeText(txt);toast('已複製，可以貼到 LINE 群組')}catch(err){modal(`<div class="box"><h3>請長按複製</h3><textarea style="width:100%;height:200px;font:inherit">${esc(txt)}</textarea><div class="row"><button class="main" data-x>好</button></div></div>`)}
+});
+
+/* ---------- ui helpers ---------- */
+function modal(html,act={}){$('ovIn').innerHTML=html;$('ov').classList.add('show');
+ $('ovIn').querySelectorAll('[data-x]').forEach(b=>b.onclick=closeOv);
+ const g=$('ovIn').querySelector('[data-go]');if(g)g.onclick=()=>{closeOv();act.go&&act.go()};
+ ($('ovIn').querySelector('[data-go]')||$('ovIn').querySelector('[data-x]'))?.focus();}
+function closeOv(){$('ov').classList.remove('show');$('ovIn').innerHTML=''}
+function toast(t){modal(`<div class="box"><p style="font-size:18px">${esc(t)}</p><div class="row"><button class="main" data-x>好</button></div></div>`)}
+
+/* ---------- sound ---------- */
+let ac;
+function sfx(kind){if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+ if(kind==='ding'){[880,1320,1760].forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t+k*.08);g.gain.exponentialRampToValueAtTime(.001,t+k*.08+.6);o.connect(g).connect(ac.destination);o.start(t+k*.08);o.stop(t+k*.08+.7)})}
+ else if(kind==='drum'){for(let k=0;k<6;k++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t+k*.22);o.frequency.exponentialRampToValueAtTime(50,t+k*.22+.15);g.gain.setValueAtTime(.5,t+k*.22);g.gain.exponentialRampToValueAtTime(.001,t+k*.22+.2);o.connect(g).connect(ac.destination);o.start(t+k*.22);o.stop(t+k*.22+.22)}}
+ else{for(let k=0;k<14;k++){const len=.06,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=.5;s.connect(g).connect(ac.destination);s.start(t+k*.07+Math.random()*.04)}sfxDing(t)}
+}catch(e){}}
+function sfxDing(){const s=S.mute;setTimeout(()=>{if(!s)sfx('ding')},900)}
+
+/* ---------- confetti ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const fit=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio};fit();addEventListener('resize',fit);
+function burst(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const W=cv.width,H=cv.height;
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(4+Math.random()*10)*devicePixelRatio;parts.push({x:W/2,y:H*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*devicePixelRatio,r:(3+Math.random()*5)*devicePixelRatio,c:['#f7c948','#ffe39a','#ff3b3b','#ff8a00','#fff'][i%5],l:90+Math.random()*60,s:Math.random()<.3})}
+ if(!raf)tick()}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0);
+ for(const p of parts){p.vy+=.25*devicePixelRatio;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=Math.min(1,p.l/40);cx.fillStyle=p.c;
+  if(p.s){cx.font=`${p.r*4}px serif`;cx.fillText('福',p.x,p.y)}else{cx.fillRect(p.x,p.y,p.r,p.r*1.6)}}
+ raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+/* ---------- boot ---------- */
+function show(){
+ $('setup').classList.toggle('hidden',S.phase!=='setup');
+ $('game').classList.toggle('hidden',S.phase!=='game');
+ $('result').classList.toggle('hidden',S.phase!=='done');
+ if(S.phase==='setup')renderSetup();else if(S.phase==='game')renderGame();else renderResult();
+ scrollTo(0,0);
+}
+function start(d){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=Object.assign(fresh(),(d&&d.phase)?d:saved||{});
+ show();
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
